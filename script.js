@@ -1,0 +1,3 @@
+(function(){var b=document.getElementById('copy'),ok=document.getElementById('copyok'),a=document.getElementById('addr');if(!b)return;
+b.addEventListener('click',function(){function fb(){var r=document.createRange();r.selectNodeContents(a);var s=getSelection();s.removeAllRanges();s.addRange(r);ok.textContent='Address selected. Press Ctrl+C or Cmd+C to copy.';}
+try{navigator.clipboard.writeText(a.textContent).then(function(){ok.textContent='Copied.';},fb);}catch(e){fb();}});})();

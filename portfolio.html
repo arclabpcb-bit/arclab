@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio | ArcLab</title><meta name="description" content="IO-24, an isolated 24 V industrial I/O node: schematic, layout, design decisions and open items.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<header class="top-wrap"><nav class="wrap"><a class="brand" href="index.html" aria-label="ArcLab home"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset="1" stop-color="#3b82f6"/></linearGradient></defs><path d="M4 24 A12 12 0 0 1 28 24" stroke="url(#lg)" stroke-width="3" stroke-linecap="round"/><circle cx="4" cy="24" r="2.4" fill="#22d3ee"/><circle cx="28" cy="24" r="2.4" fill="#3b82f6"/><path d="M16 12 V24" stroke="url(#lg)" stroke-width="2"/></svg>ArcLab</a><div class="links"><a href="index.html">Home</a><a href="services.html">Services</a><a href="portfolio.html" aria-current="page">Portfolio</a><a href="contact.html">Contact</a></div></nav></header>
+<div class="page-head"><div class="wrap"><div class="eyebrow">Portfolio</div><h1>Our showcase project, with the unfinished parts shown</h1><p>IO-24 is a design exercise we built to show how we work. It is a draft: nothing here has been built or tested.</p></div></div>
+<section style="border-top:0"><div class="wrap">
+    
+    <div class="proj-head">
+      <div>
+        <h2>IO-24: isolated 24 V industrial I/O node</h2>
+        <p>A board that sits between factory wiring and a microcontroller. It reads sensors and switches, drives relays and transistor outputs, and talks Modbus over an isolated RS-485 port, while protecting the logic from miswiring, surges and noise.</p>
+        <p>We built it to show how we work on a realistic industrial design: real parts, checked ratings, written assumptions and plain reporting of status.</p>
+        <div class="tags"><span class="tag">KiCad 7</span><span class="tag">STM32G431</span><span class="tag">4-layer, 130 × 100 mm</span><span class="tag">RS-485 / Modbus RTU</span><span class="tag">Draft, not built</span></div>
+      </div>
+      <div class="specs">
+        <div class="spec"><b>9–36 V DC</b><span>supply with reverse-polarity, surge and over-current protection</span></div>
+        <div class="spec"><b>4 analog in</b><span>2 × 0–10 V, 2 × 4–20 mA, set by assembly options</span></div>
+        <div class="spec"><b>4 digital in</b><span>24 V, optocoupler-isolated</span></div>
+        <div class="spec"><b>2 relay + 2 FET out</b><span>relays 1 A at 30 V DC; FET outputs 0.3 A continuous</span></div>
+        <div class="spec"><b>Isolated RS-485</b><span>ADM2587E, 500 kbps, 2.5 kV rms single protection</span></div>
+        <div class="spec"><b>206 parts</b><span>127 nets, one generated design file</span></div>
+      </div>
+    </div>
+
+    <div class="block-title">PCB layout (draft)</div>
+    <figure>
+      <div class="shot"><img src="images/layout.jpg" alt="IO-24 PCB layout: four-layer board with connectors on the top and bottom edges, a microcontroller in the middle, and an isolated RS-485 section in the bottom-right corner behind a copper gap" width="1800" height="1384"></div>
+      <figcaption>Top copper in red, inner signal layer in orange, ground copper in blue. Field connectors sit on the top and bottom edges. The isolated RS-485 chip straddles the clear gap at the lower right, with isolated ground on one side and main ground on the other.</figcaption>
+    </figure>
+
+    <div class="block-title">Schematic (selected blocks)</div>
+    <div class="gallery">
+      <figure><div class="shot paper"><img src="images/sch_power.jpg" alt="Schematic block 1: power input, protection and regulation" width="1500" height="729" loading="lazy"></div>
+        <figcaption><b>Power.</b> Fuse, surge protector and reverse-polarity MOSFET protect the 9–36 V input. An LM5164 buck converter makes 5 V and an LDO makes 3.3 V.</figcaption></figure>
+      <figure><div class="shot paper"><img src="images/sch_analog.jpg" alt="Schematic block 3: analog inputs, first half" width="1500" height="978" loading="lazy"></div>
+        <figcaption><b>Analog inputs.</b> Each channel has a surge clamp, a roughly 30 mA current limiter that protects the measuring resistor, a TLV9004 buffer and a filter into the ADC.</figcaption></figure>
+      <figure><div class="shot paper"><img src="images/sch_rs485.jpg" alt="Schematic block 6: isolated RS-485 with ADM2587E" width="1500" height="553" loading="lazy"></div>
+        <figcaption><b>Isolated RS-485.</b> ADM2587E transceiver with ferrites, bus protection and a separate isolated ground.</figcaption></figure>
+    </div>
+
+    <div class="block-title">Design decisions that changed after checking datasheets</div>
+    <div class="scroll"><table>
+      <thead><tr><th>Original idea</th><th>What we found</th><th>What we did</th></tr></thead>
+      <tbody>
+        <tr><td>1.1 A, 60 V resettable fuse on the input</td><td>No such Bourns part exists; that family stops at 33 V.</td><td>Switched to a 0.5 A hold, 60 V part. Input current is at most 194 mA at 9 V, so margin remains.</td></tr>
+        <tr><td>Series resettable fuse protecting a 100 Ω 4–20 mA shunt</td><td>A fault would dump about 13 W into the shunt.</td><td>Replaced with an active current limiter of about 30 mA. Still needs simulation and bench validation.</td></tr>
+        <tr><td>Fuses drawn on a 1206 footprint</td><td>The real parts are 1812.</td><td>Corrected before layout.</td></tr>
+        <tr><td>FET outputs rated 0.5 A</td><td>Fuse hold current drops when the part is hot.</td><td>Rated 0.3 A continuous.</td></tr>
+        <tr><td>Isolated transceiver placement</td><td>A review of the first routed board showed it rotated the wrong way, putting logic-side ground inside the isolated region.</td><td>Fixed the placement and re-ran the whole layout flow.</td></tr>
+      </tbody>
+    </table></div>
+
+    <div class="status">
+      <div class="card done">
+        <h3>Done</h3>
+        <ul>
+          <li>Complete schematic, 206 parts, 127 nets</li>
+          <li>Critical parts checked against datasheets or distributor listings</li>
+          <li>Scripted checks on pin-to-pad matches, power sources and nets: 0 errors</li>
+          <li>Four-layer layout with a separated isolation barrier</li>
+          <li>BOM with a verified or unverified flag on every line</li>
+        </ul>
+      </div>
+      <div class="card open">
+        <h3>Still open</h3>
+        <ul>
+          <li>3 connections unrouted; about 78 spacing shortfalls against our 0.6 mm target on 24 V nets (worst gap 0.20 mm)</li>
+          <li>KiCad's own ERC not yet run; no fab design-for-manufacture review</li>
+          <li>No simulation, prototype or bench test</li>
+          <li>No certification, surge or isolation test results. None are claimed.</li>
+        </ul>
+      </div>
+    </div>
+    <p class="fine">This is a design exercise, not a released product. Ratings quoted come from component datasheets and our own calculations. Isolation and surge behaviour are design intent only.</p>
+  </div></section>
+<section><div class="wrap"><div class="card free"><div class="tier">Free first step</div><h2 style="font-size:1.6rem">Send your BOM, get a free review</h2><p style="color:var(--muted)">We check part availability, ratings and manufacturability, then send back a short written report.</p><div class="cta-row"><a class="btn primary" href="contact.html">Get a free BOM review</a></div></div></div></section>
+<footer class="site"><div class="wrap row"><span>ArcLab, Colombo, Sri Lanka</span><span><a href="mailto:arclab.pcb@gmail.com">arclab.pcb@gmail.com</a></span></div></footer>
+</body></html>
